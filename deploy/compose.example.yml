@@ -1,7 +1,7 @@
 # The connector only. No `ports:` and no domain: LibreChat reaches it over the private network.
 services:
   pontway-connector:
-    image: ghcr.io/martinriesel/pontway-connector:0.1.0-test.1
+    image: ghcr.io/martinriesel/pontway-connector:0.1.0-test.2
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
