@@ -1,0 +1,11 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Dependências e saídas
+node_modules/
+dist/
+target/
+*.log
