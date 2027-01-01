@@ -1,21 +1,26 @@
 # PontWay
 
-Rede privada que permite a assistentes de IA usar, com permissão, ferramentas e pastas dos seus computadores.
+A private network that lets AI assistants use, with permission, the MCP tools running on your own computers.
 
-**Fase:** concepção. Não há código nem teste executado.
+**Stage:** concept. There is no code yet and nothing has been tested.
 
-## Onde está cada coisa
+## Documentation
 
-| Preciso de | Vou a |
+| I need | Go to |
 |---|---|
-| O que o PontWay faz e como | [docs/01-descricao.md](docs/01-descricao.md) |
+| What PontWay does and how | [Product description](docs/01-product-description.md) |
+| What phase 1 must deliver | [Phase 1 requirements](docs/02-phase-1-requirements.md) |
+| How phase 1 is proposed to work | [Phase 1 architecture](docs/03-phase-1-architecture.md) |
 
-## Estado
+## Status
 
-| Passo | Situação |
+| Step | State |
 |---|---|
-| 1. Descrição do produto | Revisão 2, aguardando aprovação final |
-| 2. Requisitos e critérios da primeira versão | Não iniciado |
-| 3. Arquitetura e decisões (ADRs) | Não iniciado |
-| 4. Plano de trabalho | Não iniciado |
-| 5. Experimentos e código | Não iniciado |
+| 1. Product description | Revision 3, pending final approval |
+| 2. Phase 1 requirements | Draft, pending detailed review |
+| 3. Phase 1 architecture | Proposal, pending detailed review |
+| 4. Phase 1 development | Not started |
+
+## License
+
+No license has been chosen yet, so all rights are reserved for now.
