@@ -1,0 +1,124 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions: {}
+jobs:
+  # Separate job: dependency code must not run where publishing permissions exist.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --workspace
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --locked -p pontway-protocol -p pontway-agent
+      - name: Build a single file that needs no extra runtime
+        run: cargo build --release --locked -p pontway-agent
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - name: Checksum
+        shell: bash
+        run: |
+          mkdir out
+          cp target/release/pontway.exe out/
+          cd out && sha256sum pontway.exe > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: out/
+          if-no-files-found: error
+
+  image:
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Image version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build for testing
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/Dockerfile
+          load: true
+          tags: pontway-connector:check
+      - name: Start the image and restart it with the same volume
+        run: |
+          start() {
+            docker run -d --name c --read-only --cap-drop ALL -v key:/data pontway-connector:check > /dev/null
+            for _ in $(seq 20); do docker logs c | grep "Endpoint ID" && return; sleep 1; done
+            docker logs c >&2; return 1
+          }
+          first=$(start); docker rm -f c > /dev/null
+          second=$(start); docker rm -f c > /dev/null
+          test -n "$first" && test "$first" = "$second"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the tested build (reuses its layers)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: push
+        with:
+          context: .
+          file: deploy/Dockerfile
+          push: true
+          tags: ghcr.io/martinriesel/pontway-connector:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/martinriesel/PontWay
+            org.opencontainers.image.licenses=GPL-3.0-only
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/martinriesel/pontway-connector
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  release:
+    needs: [windows, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: out
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/pontway.exe
+      - name: Publish as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/pontway.exe out/SHA256SUMS \
+            --verify-tag --prerelease --title "$GITHUB_REF_NAME" \
+            --notes "Test build. The Windows file is unsigned, so Windows may show a warning. Instructions: docs/04-connection-test.md"

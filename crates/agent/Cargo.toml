@@ -1,0 +1,21 @@
+[package]
+name = "pontway-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pontway"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+iroh.workspace = true
+pontway-protocol.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

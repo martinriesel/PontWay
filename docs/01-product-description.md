@@ -1,6 +1,6 @@
 # What PontWay is
 
-**Status:** draft for approval · **Revision:** 3 · **Date:** 2027-01-01
+**Status:** draft for approval · **Revision:** 4 · **Date:** 2027-01-01
 
 Markers: **[C]** confirmed by the project owner · **[P]** proposal, not approved yet.
 
@@ -73,7 +73,7 @@ This is the target experience. Phase 1 covers only part of it, with manual setup
 2. **Nothing is shared by default.** **[P]**
 3. **Without a valid identity, the call is refused.** There is no default account. **[C]**
 4. **Neutral:** works with assistants from different vendors. **[P]**
-5. **Open source and self-hostable,** without depending on an official service. **[C]** The license is still to be chosen.
+5. **Open source and self-hostable,** without depending on an official service. **[C]** The client and the connector are GPL-3.0-only. The server's license is decided in phase 3.
 6. **The server knows as little as possible.** **[C]**
 7. **No generic terminal:** there is no tool to run arbitrary commands. **[C]** Some local MCP servers, including the Blender one, offer a tool that runs code. It stays blocked until an explicit rule is approved (see open decisions).
 
@@ -126,9 +126,12 @@ Phase 1 criteria are in [Phase 1 requirements](02-phase-1-requirements.md). Late
 - The PontWay Server comes in phase 3.
 - The Windows client is written in Rust.
 - Containers and the Windows client are published through GitHub.
+- The connector is also written in Rust.
+- The client and the connector are licensed under GPL-3.0-only.
+- Phase 1 connects through a relay only. Direct connections come later.
 
 **Open:**
 
 1. **Running code in Blender:** create an exception to principle 7? Proposal: only by the owner's choice, on the computer itself, with a warning, a short time limit and a log. Does not block phase 1.
-2. **License:** choose before accepting contributions or inviting others to reuse the code.
-3. **Connector language:** Rust is proposed, to share the protocol with the client.
+2. **Server license:** the GPL cannot forbid reselling a hosted service under another name. Choose in phase 3 between an open license with a paid trademark and a source-available license.
+3. **Contributions:** define contributor terms before accepting outside code, so that the choice above stays possible.

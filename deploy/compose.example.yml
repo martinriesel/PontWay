@@ -1,0 +1,22 @@
+# The connector only. No `ports:` and no domain: LibreChat reaches it over the private network.
+services:
+  pontway-connector:
+    image: ghcr.io/martinriesel/pontway-connector:0.1.0-test.1
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    volumes:
+      # Holds the connector's identity. Deleting it breaks existing links.
+      - pontway-connector-data:/data
+    networks: [pontway]
+
+volumes:
+  pontway-connector-data:
+
+networks:
+  # Create this network first and attach only LibreChat and this connector to it.
+  pontway:
+    external: true
+    name: pontway
