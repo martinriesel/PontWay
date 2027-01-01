@@ -67,15 +67,7 @@ jobs:
           load: true
           tags: pontway-connector:check
       - name: Start the image and restart it with the same volume
-        run: |
-          start() {
-            docker run -d --name c --read-only --cap-drop ALL -v key:/data pontway-connector:check > /dev/null
-            for _ in $(seq 20); do docker logs c | grep "Endpoint ID" && return; sleep 1; done
-            docker logs c >&2; return 1
-          }
-          first=$(start); docker rm -f c > /dev/null
-          second=$(start); docker rm -f c > /dev/null
-          test -n "$first" && test "$first" = "$second"
+        run: deploy/check-image.sh pontway-connector:check
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
